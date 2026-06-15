@@ -34,4 +34,4 @@ def Auslagern(plc, Code_Scanner):
 
     else:
         # Fehlermeldung falls Barcode nicht gefunden wird 
-        print("Barcode nicht gefunden")
+        print("QR Code nicht gefunden")
