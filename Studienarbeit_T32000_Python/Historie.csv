@@ -7982,3 +7982,6 @@ Zeit,Aktion,Barcode,Lagerplatz_x,Lagerplatz_y
 2026-06-02 14:45:32,Einlagerung,--,2,1
 2026-06-02 14:49:20,Einlagerung,1041573,3,1
 2026-06-02 14:49:50,Auslagerung,1041573,3,1
+2026-06-15 13:39:44,Einlagerung,--,2,2
+2026-06-15 13:43:14,Auslagerung,1041573,3,1
+2026-06-15 13:48:21,Einlagerung,1041573,3,2

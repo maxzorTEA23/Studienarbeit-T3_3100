@@ -11,12 +11,12 @@ def Einlesen_CSV(plc):
     # Einlesen der Werte nach Einlagerung von SPS
     Lagerplatz_x, Lagerplatz_y, Artikelnummer= Einlesen(plc)
     # überprüfung ob Code vorhanden (RFID vgl Barcode)
-    barcode_maske = table["Barcode"].astype(str).str.strip() == str(Artikelnummer).strip()
-    row = table.loc[barcode_maske]
+    code_maske = table["QR Code"].astype(str).str.strip() == str(Artikelnummer).strip()
+    row = table.loc[code_maske]
     # Joining anhand des Codes 
     if not row.empty:
-        table.loc[barcode_maske,"Lagerplatz x"] = Lagerplatz_x
-        table.loc[barcode_maske, "Lagerplatz y"] = Lagerplatz_y
+        table.loc[code_maske,"Lagerplatz x"] = Lagerplatz_x
+        table.loc[code_maske, "Lagerplatz y"] = Lagerplatz_y
     # Speichern der neuen Tabelle mit aktualisierten Werten
         table.to_csv("CSV_Daten.csv",sep=";", index=False)
     schreibe_historie("Einlagerung", Artikelnummer,Lagerplatz_x,Lagerplatz_y)
