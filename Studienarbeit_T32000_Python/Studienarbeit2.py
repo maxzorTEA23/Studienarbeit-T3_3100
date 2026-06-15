@@ -32,7 +32,9 @@ try:
         # CSV Datei beschreiben nach Einlagerungsprozess
         if (Einlagerung_erfolgt and not letzter_zustand) or (Umlagerung_erfolgt and not letzter_zustand):
 
-            Einlesen_CSV(plc)
+            # Unterscheide zwischen Einlagerung und Umlagerung
+            is_umlagerung = Umlagerung_erfolgt and not Einlagerung_erfolgt
+            Einlesen_CSV(plc, is_umlagerung=is_umlagerung)
 
             time.sleep(0.2)
 
