@@ -4,7 +4,7 @@ import time
 class ScannerDevice:
     """Wrapper-Klasse für fehlertolerante Scanner-Verbindung."""
     
-    def __init__(self, port='COM11', baudrate=19200, timeout=1):
+    def __init__(self, port='COM3', baudrate=19200, timeout=1):
         self.port = port
         self.baudrate = baudrate
         self.timeout = timeout
@@ -15,21 +15,33 @@ class ScannerDevice:
     def _connect(self):
         """Verbindet mit dem Scanner-Port."""
         try:
+            print(f"[Scanner] Versuche zu verbinden: {self.port} mit {self.baudrate} Baud...")
             self.ser = serial.Serial(
                 port=self.port,
                 baudrate=self.baudrate,
                 timeout=self.timeout
             )
             self.connected = True
-            print(f"[Scanner] Verbindung offen: {self.ser.is_open}")
+            print(f"[Scanner] ✓ Verbindung erfolgreich offen")
+            print(f"[Scanner] is_open: {self.ser.is_open}")
             print(f"[Scanner] Port: {self.ser.port}")
+            print(f"[Scanner] Baudrate: {self.ser.baudrate}")
             time.sleep(0.5)
-            self.ser.write(b'LON\r')
-            print("[Scanner] LON-Kommando gesendet, warte auf Antwort...")
+            print("[Scanner] Sende LON-Kommando...")
+            bytes_written = self.ser.write(b'LON\r')
+            print(f"[Scanner] {bytes_written} Bytes geschrieben, warte auf Antwort...")
+            time.sleep(0.2)
+            # Versuche Antwort zu lesen
+            if self.ser.in_waiting > 0:
+                response = self.ser.readline().decode('latin-1', errors='ignore')
+                print(f"[Scanner] Antwort: {response}")
         except serial.SerialException as e:
             self.connected = False
-            print(f"[Scanner] Fehler: Port {self.port} nicht verfügbar ({e})")
+            print(f"[Scanner] ✗ SerialException: {e}")
             print(f"[Scanner] Verfügbare Ports: {self._list_ports()}")
+        except Exception as e:
+            self.connected = False
+            print(f"[Scanner] ✗ Unerwarteter Fehler: {type(e).__name__}: {e}")
     
     def _list_ports(self):
         """Listet verfügbare serielle Ports auf."""
