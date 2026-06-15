@@ -8,7 +8,7 @@ def Auslagern(plc, Code_Scanner):
     # Bestehende CSV Tabelle auslesen
     table = pd.read_csv("CSV_Daten.csv", sep=";")
     table.columns = table.columns.str.strip()
-    # Barcode Scannen
+    # QR Code Scannen
     # Sicherstellen das eine Zeile gefiltert wird auf Scanner wert
     print(list(table.columns))
     row = table.loc[table["QR Code"].astype(str) == Code_Scanner]
@@ -33,5 +33,9 @@ def Auslagern(plc, Code_Scanner):
        
 
     else:
+<<<<<<< HEAD
         # Fehlermeldung falls Barcode nicht gefunden wird 
+=======
+        # Fehlermeldung falls QR Code nicht gefunden wird 
+>>>>>>> 0033cb8ed32e732dff89ebf62da0b71973230c6a
         print("QR Code nicht gefunden")
