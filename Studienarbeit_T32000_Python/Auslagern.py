@@ -3,10 +3,16 @@ from SPS import Schreiben
 from Historie import schreibe_historie
 from snap7.util import set_bool 
 import pandas as pd
+import os
+
 # Funktion zur Steuerung des Auftragsbasierenden Auslagerns
 def Auslagern(plc, Code_Scanner):
+    # Pfad zur CSV-Datei (relativ zu dieser Python-Datei)
+    script_dir = os.path.dirname(os.path.abspath(__file__))
+    csv_file = os.path.join(script_dir, 'CSV_Daten.csv')
+    
     # Bestehende CSV Tabelle auslesen
-    table = pd.read_csv("CSV_Daten.csv", sep=";")
+    table = pd.read_csv(csv_file, sep=";")
     table.columns = table.columns.str.strip()
     # QR Code Scannen
     # Sicherstellen das eine Zeile gefiltert wird auf Scanner wert
