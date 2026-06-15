@@ -46,7 +46,10 @@ def thread_einlagern():
 
             if (einlagerung_erfolgt and not letzter_zustand) or (umlagerung_erfolgt and not letzter_zustand):
                 print("[Einlagern] Neuer Prozess erkannt")
-                Einlesen_CSV(plc)
+                
+                # Unterscheide zwischen Einlagerung und Umlagerung
+                is_umlagerung = umlagerung_erfolgt and not einlagerung_erfolgt
+                Einlesen_CSV(plc, is_umlagerung=is_umlagerung)
 
                 time.sleep(0.2)
 
