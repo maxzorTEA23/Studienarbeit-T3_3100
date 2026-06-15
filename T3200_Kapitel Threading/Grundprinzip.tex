@@ -1,0 +1,14 @@
+\subsection{Grundprinzip der nebenläufigen Ausführung}
+
+Das Grundprinzip besteht darin, die einzelnen Lagerprozesse als separate Threads auszuführen. Dabei wird jedem Prozess – beispielsweise Einlagern, Auslagern oder Umlagern – ein eigener Ausführungskontext zugewiesen. Zusätzlich wird ein separater Thread zur kontinuierlichen Erfassung von Scannerdaten eingesetzt.
+
+Durch diese Aufteilung können mehrere Funktionen gleichzeitig ausgeführt werden:
+
+\begin{itemize}
+	\item kontinuierliches Einlesen von Scannerdaten
+	\item Verarbeitung neuer Aufträge
+	\item Überwachung laufender Prozesse
+	\item Kommunikation mit der SPS
+\end{itemize}
+
+Die einzelnen Threads arbeiten dabei weitgehend unabhängig voneinander, greifen jedoch auf gemeinsame Ressourcen wie Variablen oder Datenstrukturen zu.

@@ -1,0 +1,49 @@
+\subsection{Architektur der Thread-Struktur}
+
+Die implementierte Thread-Architektur basiert auf einer funktionalen Aufteilung der Systemaufgaben. Im Wesentlichen werden folgende Threads verwendet:
+
+\begin{itemize}
+	\item \textbf{Scanner-Thread:} Kontinuierliches Einlesen der Scandaten über die serielle Schnittstelle
+	\item \textbf{Auftrags-Thread:} Verwaltung und Verarbeitung eingehender Aufträge
+	\item \textbf{Prozess-Threads:} Ausführung von Einlager-, Auslager- und Umlagerprozessen
+	\item \textbf{Kommunikations-Thread:} Datenaustausch mit der SPS über Snap7
+\end{itemize}
+\begin{figure}[H]
+	\centering
+	\begin{tikzpicture}[
+		node distance=2.5cm,
+		every node/.style={draw, rectangle, rounded corners, align=center, minimum width=3cm, minimum height=1cm},
+		arrow/.style={->, thick}
+		]
+		
+		% Scanner
+		\node (scanner) {Scanner\\ (RS232/USB)};
+		
+		% Threads
+		\node (scanner_thread) [below of=scanner] {Scanner-Thread\\ (Datenerfassung)};
+		\node (queue) [below of=scanner_thread] {Queue\\ (Auftragsdaten)};
+		
+		\node (auftrag_thread) [left of=queue, xshift=-2cm] {Auftrags-Thread\\ (Verarbeitung)};
+		\node (prozess_thread) [below of=queue] {Prozess-Thread\\ (Ein-/Aus-/Umlagern)};
+		\node (comm_thread) [right of=queue, xshift=2cm] {Kommunikations-Thread\\ (Snap7)};
+		
+		% SPS
+		\node (sps) [below of=prozess_thread, yshift=-1cm] {SPS\\ (S7-1500)};
+		
+		% Connections
+		\draw[arrow] (scanner) -> (scanner_thread);
+		\draw[arrow] (scanner_thread) -> (queue);
+		
+		\draw[arrow] (queue) -> (auftrag_thread);
+		\draw[arrow] (auftrag_thread) -> (prozess_thread);
+		
+		\draw[arrow] (prozess_thread) -> (comm_thread);
+		\draw[arrow] (comm_thread) -> (sps);
+		
+		\draw[arrow] (sps) -- ++(2,0) |- (prozess_thread);
+		
+	\end{tikzpicture}
+	\caption{Thread-basierte Architektur zur parallelen Verarbeitung von Lagerprozessen}
+	\label{fig:thread_architektur}
+\end{figure}
+Der Scanner-Thread arbeitet zyklisch und schreibt erkannte Codes in eine zentrale Datenstruktur, beispielsweise eine Warteschlange (Queue). Der Auftrags-Thread entnimmt diese Daten und erzeugt entsprechende Prozessaufträge. Die eigentliche Ausführung erfolgt anschließend in separaten Prozess-Threads.

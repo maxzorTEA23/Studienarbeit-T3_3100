@@ -1,1 +1,12 @@
 \subsection{Programmanwendung zur Datenverarbeitung}
+Zur Realisierung der auftragsbasierten Steuerung des Auslagerprozesses ist eine externe Programmanwendung erforderlich, welche die Verarbeitung und Verwaltung der auftragsrelevanten Daten übernimmt. Im vorliegenden System wird diese Funktion durch eine in Python implementierte Anwendung realisiert.
+
+Die Programmanwendung nimmt innerhalb der Systemarchitektur eine zentrale Rolle ein, da sie als Bindeglied zwischen der Eingabeebene (Scanner), der Datenhaltung (z.\,B. CSV-Datei) und der Steuerungsebene (SPS) fungiert. Ihre Hauptaufgabe besteht in der Verarbeitung der eingelesenen Identifikationsdaten sowie in der Ableitung geeigneter Steuerinformationen für den nachgelagerten Auslagerprozess.
+
+Ein wesentlicher Vorteil des Einsatzes einer Hochsprache wie Python liegt in der effizienten Handhabung komplexer Datenstrukturen. Insbesondere tabellarische Daten, wie sie in CSV-Dateien vorliegen, können mithilfe spezialisierter Bibliotheken (z.\,B. \texttt{pandas}) einfach eingelesen, gefiltert und verarbeitet werden. Dadurch lassen sich Zuordnungsoperationen, wie beispielsweise der Abgleich von Artikelnummern mit Lagerpositionen, übersichtlich und performant realisieren.
+
+Darüber hinaus ermöglicht die Programmanwendung eine klare Trennung zwischen datenverarbeitender Logik und zeitkritischer Anlagensteuerung. Während die SPS weiterhin für die deterministische Ausführung der Bewegungsprozesse verantwortlich ist, erfolgt die Entscheidungslogik hinsichtlich der Auftragsauswertung auf einem externen Rechner. Diese Aufgabenteilung erhöht die Flexibilität des Systems und erleichtert zukünftige Erweiterungen, beispielsweise die Anbindung an Datenbanken oder übergeordnete Leitsysteme.
+
+Ein weiterer Vorteil besteht in der Möglichkeit zur Implementierung zusätzlicher Funktionen, wie beispielsweise Protokollierung, Fehlerbehandlung oder Visualisierung. Diese lassen sich in einer Hochsprache deutlich einfacher realisieren als innerhalb einer SPS-Umgebung.
+
+Zusammenfassend ermöglicht die externe Programmanwendung eine strukturierte, flexible und erweiterbare Umsetzung der auftragsbasierten Steuerung und bildet damit eine wesentliche Grundlage für die im weiteren Verlauf beschriebene Systemarchitektur.
