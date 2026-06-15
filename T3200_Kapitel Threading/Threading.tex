@@ -1,0 +1,11 @@
+\section{Parallelisierung der Lagerprozesse mittels Threading}
+Im bisherigen Aufbau der Programmanwendung erfolgt die Verarbeitung der einzelnen Lagerprozesse sequenziell. Das bedeutet, dass Prozesse wie Einlagern, Auslagern oder Umlagern nacheinander abgearbeitet werden. Dieses Vorgehen führt insbesondere bei kontinuierlicher Datenerfassung, beispielsweise durch einen Scanner, zu Einschränkungen in der Reaktionsfähigkeit des Systems.
+
+Ein zentrales Problem besteht darin, dass blockierende Warteschleifen (\textit{Blocking Loops}) den Ablauf anderer Prozesse beeinträchtigen können. Befindet sich das System beispielsweise in einer Schleife zur Überwachung eines laufenden Auslagerprozesses, können in dieser Zeit keine neuen Aufträge verarbeitet werden. Dies führt zu Verzögerungen und reduziert die Effizienz des Gesamtsystems.
+
+Zur Lösung dieses Problems wurde eine nebenläufige Verarbeitung der Prozesse implementiert. Hierfür kommt das Konzept des Threadings zum Einsatz. Threading ermöglicht die parallele Ausführung mehrerer Teilprozesse innerhalb eines Programms, wodurch unabhängig voneinander arbeitende Funktionsbereiche realisiert werden können.
+\input{T3200_Kapitel Threading/Grundprinzip.tex}
+\input{T3200_Kapitel Threading/Warteschleifen.tex}
+\input{T3200_Kapitel Threading/Architektur.tex}
+\input{T3200_Kapitel Threading/Vorteile_Einordnung.tex}
+

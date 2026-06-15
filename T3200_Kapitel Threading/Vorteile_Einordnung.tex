@@ -1,0 +1,32 @@
+\subsection{Synchronisation und Zugriff auf gemeinsame Ressourcen}
+
+Da mehrere Threads gleichzeitig auf gemeinsame Daten zugreifen, ist eine Synchronisation erforderlich, um inkonsistente Zustände zu vermeiden. Insbesondere betrifft dies:
+
+\begin{itemize}
+	\item Zugriff auf die Auftragsliste
+	\item Lesen und Schreiben von SPS-Daten
+	\item Zugriff auf die CSV-Datenstruktur
+\end{itemize}
+
+Zur Synchronisation werden Mechanismen wie \textit{Locks} oder thread-sichere Datenstrukturen verwendet. Dadurch wird sichergestellt, dass kritische Abschnitte nicht gleichzeitig von mehreren Threads verändert werden.
+
+Ein weiterer Ansatz besteht in der Verwendung einer Warteschlange, über welche die Threads miteinander kommunizieren. Diese entkoppelt die Datenerfassung von der eigentlichen Verarbeitung und erhöht die Stabilität des Systems.
+
+\subsection{Vorteile der parallelen Verarbeitung}
+
+Die Einführung von Threading bietet mehrere entscheidende Vorteile für das System:
+
+\begin{itemize}
+	\item \textbf{Erhöhte Reaktionsfähigkeit:} Neue Aufträge können jederzeit erfasst werden, unabhängig vom aktuellen Prozesszustand
+	\item \textbf{Verbesserte Effizienz:} Parallelisierung reduziert Leerlaufzeiten innerhalb des Systems
+	\item \textbf{Skalierbarkeit:} Weitere Funktionen können einfach als zusätzliche Threads integriert werden
+	\item \textbf{Robustheit:} Fehler in einzelnen Threads beeinflussen nicht unmittelbar das gesamte System
+\end{itemize}
+
+\subsection{Einordnung in die Systemarchitektur}
+
+Die Verwendung von Threading unterstützt die in Kapitel 3 entwickelte Systemstruktur mit klarer Trennung zwischen Datenverarbeitung und Anlagensteuerung. Während die SPS weiterhin den deterministischen Ablauf der physikalischen Prozesse übernimmt, ermöglicht die Softwareebene eine flexible und dynamische Verarbeitung von Aufträgen.
+
+Durch die parallele Ausführung mehrerer Prozesse wird das Hochregallagersystem an reale industrielle Anwendungen angenähert, bei denen ebenfalls mehrere Aufträge gleichzeitig verwaltet und abgearbeitet werden müssen.
+
+Zusammenfassend stellt die Implementierung von Threading einen wesentlichen Beitrag zur Leistungsfähigkeit und Flexibilität des Systems dar und bildet eine Grundlage für weiterführende Optimierungen, wie beispielsweise die Einführung eines priorisierten Auftragsmanagements oder die Nutzung von asynchronen Kommunikationsmechanismen.

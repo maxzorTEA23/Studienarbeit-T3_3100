@@ -1,0 +1,13 @@
+\subsection{Vermeidung blockierender Warteschleifen}
+
+Ein wesentliches Ziel der Parallelisierung ist die Vermeidung blockierender Warteschleifen. In einer rein sequenziellen Implementierung würde beispielsweise folgender Ablauf auftreten:
+
+\begin{enumerate}
+	\item Start eines Auslagerprozesses
+	\item Warten auf Abschluss durch kontinuierliche Statusabfrage
+	\item Erst danach Verarbeitung neuer Scandaten
+\end{enumerate}
+
+Während der Wartezeit werden keine weiteren Aufgaben bearbeitet, da der Programmfluss vollständig blockiert ist.
+
+Durch den Einsatz von Threading wird diese Problematik aufgelöst. Der Auslagerprozess wird in einem eigenen Thread ausgeführt, während ein separater Thread weiterhin Scannerdaten einliest. Dadurch können neue Aufträge bereits während eines laufenden Prozesses erfasst und vorbereitet werden.
