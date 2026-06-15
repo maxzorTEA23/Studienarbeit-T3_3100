@@ -34,29 +34,21 @@ try:
 
             Einlesen_CSV(plc)
 
-            data_quittung = plc.db_read(41,28,1)
-
-            # ✅ Einlagerung quittieren
-            if Einlagerung_erfolgt:
-                set_bool(data_quittung, 0, 0, True)
-
-            # ✅ Umlagerung quittieren
-            if Umlagerung_erfolgt:
-                set_bool(data_quittung, 0, 1, True)
-
-            plc.db_write(41,28,data_quittung)
-
             time.sleep(0.2)
 
+            # Quittierung mit Bit 2
             data_quittung = plc.db_read(41,28,1)
-
-            if Einlagerung_erfolgt:
-                set_bool(data_quittung, 0, 0, False)
-
-            if Umlagerung_erfolgt:
-                set_bool(data_quittung, 0, 1, False)
-
+            set_bool(data_quittung, 0, 2, True)
             plc.db_write(41,28,data_quittung)
+
+            # Warten, bis SPS antwortet
+            time.sleep(1)
+
+            # Bit 2 zurücksetzen
+            data_quittung = plc.db_read(41,28,1)
+            set_bool(data_quittung, 0, 2, False)
+            plc.db_write(41,28,data_quittung)
+
         letzter_zustand = Einlagerung_erfolgt or Umlagerung_erfolgt
         # Scanner Flag setzen
         print("hallo")

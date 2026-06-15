@@ -48,22 +48,21 @@ def thread_einlagern():
                 print("[Einlagern] Neuer Prozess erkannt")
                 Einlesen_CSV(plc)
 
-                with plc_lock:
-                    data_quittung = plc.db_read(41, 28, 1)
-                    if einlagerung_erfolgt:
-                        set_bool(data_quittung, 0, 0, True)
-                    if umlagerung_erfolgt:
-                        set_bool(data_quittung, 0, 1, True)
-                    plc.db_write(41, 28, data_quittung)
-
                 time.sleep(0.2)
 
                 with plc_lock:
+                    # Quittierung mit Bit 2
                     data_quittung = plc.db_read(41, 28, 1)
-                    if einlagerung_erfolgt:
-                        set_bool(data_quittung, 0, 0, False)
-                    if umlagerung_erfolgt:
-                        set_bool(data_quittung, 0, 1, False)
+                    set_bool(data_quittung, 0, 2, True)
+                    plc.db_write(41, 28, data_quittung)
+
+                # Warten, bis SPS antwortet
+                time.sleep(0.2)
+
+                with plc_lock:
+                    # Bit 2 zurücksetzen
+                    data_quittung = plc.db_read(41, 28, 1)
+                    set_bool(data_quittung, 0, 2, False)
                     plc.db_write(41, 28, data_quittung)
 
                 print("[Einlagern] Prozess abgeschlossen")
