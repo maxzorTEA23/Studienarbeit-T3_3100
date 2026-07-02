@@ -1,11 +1,182 @@
-\section{Parallelisierung der Lagerprozesse mittels Threading}
-Im bisherigen Aufbau der Programmanwendung erfolgt die Verarbeitung der einzelnen Lagerprozesse sequenziell. Das bedeutet, dass Prozesse wie Einlagern, Auslagern oder Umlagern nacheinander abgearbeitet werden. Dieses Vorgehen führt insbesondere bei kontinuierlicher Datenerfassung, beispielsweise durch einen Scanner, zu Einschränkungen in der Reaktionsfähigkeit des Systems.
+\section{Parallelisierung der Programmanwendung mittels Threading}
 
-Ein zentrales Problem besteht darin, dass blockierende Warteschleifen (\textit{Blocking Loops}) den Ablauf anderer Prozesse beeinträchtigen können. Befindet sich das System beispielsweise in einer Schleife zur Überwachung eines laufenden Auslagerprozesses, können in dieser Zeit keine neuen Aufträge verarbeitet werden. Dies führt zu Verzögerungen und reduziert die Effizienz des Gesamtsystems.
+Im Rahmen der auftragsbasierten Erweiterung des Hochregallagers wurde die Programmanwendung so aufgebaut, dass mehrere Aufgaben parallel ausgeführt werden können. Hintergrund dieser Entscheidung ist, dass einzelne Programmteile dauerhaft auf Ereignisse warten müssen. Dies betrifft insbesondere das Einlesen von Scannerdaten sowie die Überwachung abgeschlossener Einlagerungs- und Umlagerungsprozesse.
 
-Zur Lösung dieses Problems wurde eine nebenläufige Verarbeitung der Prozesse implementiert. Hierfür kommt das Konzept des Threadings zum Einsatz. Threading ermöglicht die parallele Ausführung mehrerer Teilprozesse innerhalb eines Programms, wodurch unabhängig voneinander arbeitende Funktionsbereiche realisiert werden können.
-\input{T3200_Kapitel Threading/Grundprinzip.tex}
-\input{T3200_Kapitel Threading/Warteschleifen.tex}
-\input{T3200_Kapitel Threading/Architektur.tex}
-\input{T3200_Kapitel Threading/Vorteile_Einordnung.tex}
+Würde die Programmanwendung vollständig sequenziell ausgeführt werden, könnten sich diese Warteschleifen gegenseitig blockieren. Befindet sich das Programm beispielsweise dauerhaft in einer Schleife zum Einlesen des Scanners, könnten währenddessen keine Rückmeldungen der SPS verarbeitet und keine Aktualisierungen der CSV-Datei durchgeführt werden. Umgekehrt würde eine dauerhafte Überwachung von Einlagerungs- oder Umlagerungsprozessen verhindern, dass neue QR-Codes erkannt und Auslageraufträge verarbeitet werden können.
 
+Zur Vermeidung dieses Problems wurde das Programm mithilfe von Threading in mehrere parallel laufende Ausführungsstränge unterteilt. Dabei werden zwei zentrale Threads verwendet:
+
+\begin{itemize}
+	\item Einlagerungsthread
+	\item Auslagerungsthread
+\end{itemize}
+
+Durch diese Aufteilung können Einlagerungs- und Umlagerungsrückmeldungen unabhängig vom Scannerbetrieb verarbeitet werden. Gleichzeitig kann der Scanner dauerhaft überwacht werden, ohne andere Funktionen der Programmanwendung zu blockieren.
+
+\subsection{Grundprinzip des Threadings}
+
+Zur nebenläufigen Ausführung unabhängiger Programmteile stellt Python das Modul
+\texttt{threading} bereit, mit dem mehrere Threads innerhalb eines Prozesses erzeugt
+und verwaltet werden können \cite{python_threading}.
+
+Threading beschreibt die nebenläufige Ausführung mehrerer Programmteile innerhalb eines Prozesses. Jeder Thread besitzt dabei einen eigenen Programmablauf, wird jedoch innerhalb derselben Anwendung ausgeführt. Dadurch können Aufgaben, die unabhängig voneinander arbeiten, zeitlich überlappend ausgeführt werden.
+
+Für das vorliegende System ist dies insbesondere deshalb relevant, weil sowohl die SPS-Kommunikation als auch die Scannerabfrage teilweise blockierende Programmabschnitte enthalten. Eine blockierende Funktion wartet so lange auf ein bestimmtes Ereignis, bis dieses eintritt. Beim Scanner ist dies beispielsweise das Warten auf einen eingehenden QR-Code. Ohne Threading würde dieses Warten den restlichen Programmablauf anhalten.
+
+Durch die Ausführung des Scanners in einem eigenen Thread kann die Programmanwendung weiterhin andere Aufgaben bearbeiten. Parallel dazu kann ein zweiter Thread die SPS-Rückmeldungen überwachen und nach abgeschlossenen Einlagerungs- oder Umlagerungsvorgängen die CSV-Datei aktualisieren.
+\subsection{Aufbau der Thread-Struktur}
+\begin{figure}[H]
+	\centering
+	\resizebox{0.78\textwidth}{!}{%
+		\begin{tikzpicture}[
+			node distance=1.55cm,
+			block/.style={
+				draw,
+				rectangle,
+				rounded corners,
+				align=center,
+				minimum width=6.2cm,
+				minimum height=1.05cm,
+				fill=white
+			},
+			file/.style={
+				draw,
+				rectangle,
+				align=center,
+				minimum width=6.2cm,
+				minimum height=1.05cm,
+				fill=white
+			},
+			arrow/.style={-{Stealth}, thick},
+			botharrow/.style={{Stealth}-{Stealth}, thick}
+			]
+			
+			% Knoten vertikal angeordnet
+			\node[block] (python) 
+			{Python-Programmanwendung};
+			
+			\node[block, below=1.6cm of python] (einthread) 
+			{Einlagerungsthread\\
+				Aktualisierung der CSV-Datei bei\\
+				Einlagerung und Umlagerung};
+			
+			\node[block, below=1.6cm of einthread] (austhread) 
+			{Auslagerungsthread\\
+				Scannerabfrage und auftragsbasierte\\
+				Auslagerung nach QR-Code};
+			
+			\node[file, below=1.6cm of austhread] (csv) 
+			{CSV-Datei\\
+				Material- und Lagerdaten};
+			
+			\node[block, below=1.6cm of csv] (sps) 
+			{SPS\\
+				Statussignale und Auslagerauftrag};
+			
+			\node[block, left=2.4cm of einthread] (spsstatus) 
+			{SPS-Rückmeldung\\
+				Einlagerung / Umlagerung};
+			
+			\node[block, right=2.4cm of austhread] (scanner) 
+			{Scanner\\
+				QR-Code-Erfassung};
+			
+			% Pfeile
+			\draw[arrow] (python) -- (einthread);
+			\draw[arrow] (einthread) -- (austhread);
+			
+			\draw[arrow] (spsstatus) -- (einthread);
+			\draw[arrow] (scanner) -- (austhread);
+			
+			\draw[arrow] (einthread.east) .. controls +(2.0,0.2) and +(2.0,0.8) .. (csv.east);
+			
+			% Bidirektionaler Pfeil zwischen Auslagerungsthread und CSV-Datei
+			\draw[botharrow] (austhread.west) .. controls +(-2.0,-0.2) and +(-2.0,0.8) .. (csv.west);
+			
+			\draw[arrow] (austhread) .. controls +(1.2,-1.0) and +(1.2,1.0) .. (sps);
+			
+		\end{tikzpicture}
+	}
+	\caption{Thread-basierte Struktur der Python-Anwendung zur parallelen Verarbeitung von Einlagerungs-, Umlagerungs- und Auslagerungsprozessen}
+	\label{fig:threading_struktur}
+\end{figure}
+Abbildung \ref{fig:threading_struktur} zeigt die gewählte Thread-Struktur der Python-Anwendung. Der Einlagerungsthread verarbeitet Rückmeldungen der SPS nach Einlagerungs- und Umlagerungsvorgängen und aktualisiert daraufhin die CSV-Datei. Der Auslagerungsthread überwacht parallel den Scanner, verarbeitet eingehende QR-Codes und übergibt die daraus abgeleiteten Lagerplatzinformationen an die SPS.
+
+\subsection{Einlagerungsthread}
+
+Der Einlagerungsthread dient der Synchronisation der CSV-Datei mit dem realen Zustand des Hochregallagers nach Einlagerungs- und Umlagerungsvorgängen. Hierzu wird zyklisch überprüft, ob die SPS einen abgeschlossenen Prozess meldet. Relevante Rückmeldesignale sind beispielsweise Statusbits, die anzeigen, dass eine Einlagerung oder Umlagerung erfolgreich abgeschlossen wurde.
+
+Sobald ein entsprechendes Signal erkannt wird, liest die Programmanwendung die zugehörigen Prozessdaten aus der SPS aus. Dazu gehören insbesondere:
+
+\begin{itemize}
+	\item die Artikelnummer beziehungsweise der QR-Code,
+	\item die aktuelle Lagerposition in X-Richtung,
+	\item die aktuelle Lagerposition in Y-Richtung,
+	\item gegebenenfalls der Materialname.
+\end{itemize}
+
+Diese Informationen werden anschließend mit der bestehenden CSV-Datei abgeglichen. Befindet sich der entsprechende Artikel bereits in der Datei, werden die Lagerplatzdaten aktualisiert. Wird ein neuer Artikel erkannt, kann dieser abhängig von der Programmlogik ergänzt oder entsprechend behandelt werden.
+
+Der Einlagerungsthread übernimmt somit nicht die physikalische Steuerung des Einlagerungs- oder Umlagerungsprozesses. Diese Aufgabe verbleibt weiterhin bei der SPS. Stattdessen stellt der Thread sicher, dass die externe Datenbasis nach einem abgeschlossenen Prozess konsistent zum realen Lagerzustand bleibt.
+
+Diese Trennung ist besonders wichtig, da die SPS für die zeitkritische Steuerung der Aktoren verantwortlich ist, während die Python-Anwendung die datenorientierte Verarbeitung übernimmt. Der Einlagerungsthread bildet damit die Verbindung zwischen physischem Lagerzustand und externer Materialdatenverwaltung.
+
+\subsection{Auslagerungsthread}
+
+Der Auslagerungsthread enthält die Logik zur auftragsbasierten Auslagerung. In diesem Thread wird der Scanner kontinuierlich überwacht. Sobald ein QR-Code eingelesen wird, wird dieser zunächst bereinigt und anschließend mit den Einträgen der CSV-Datei verglichen.
+
+Der Ablauf des Auslagerungsthreads lässt sich in mehrere Schritte unterteilen:
+
+\begin{enumerate}
+	\item Warten auf einen eingehenden QR-Code über die serielle Schnittstelle
+	\item Bereinigung und Aufbereitung des eingelesenen Codes
+	\item Abgleich des Codes mit der CSV-Datei
+	\item Ermittlung des zugehörigen Lagerplatzes
+	\item Übertragung der Lagerplatzdaten an die SPS
+	\item Start beziehungsweise Freigabe des Auslagerprozesses
+	\item Aktualisierung der CSV-Datei nach erfolgreicher Auslagerung
+\end{enumerate}
+
+Da das Einlesen des Scanners eine dauerhaft wartende Funktion darstellt, ist die Ausführung in einem eigenen Thread besonders sinnvoll. Der Scanner kann dadurch permanent aktiv bleiben, ohne den Einlagerungsthread oder die Aktualisierung der CSV-Datei nach anderen Prozessen zu blockieren.
+
+Wird ein gültiger QR-Code erkannt, sucht die Programmanwendung in der CSV-Datei nach dem entsprechenden Datensatz. Existiert ein passender Eintrag, werden die gespeicherten Lagerplatzkoordinaten ausgelesen und über die Snap7-Kommunikation an die SPS übertragen. Die SPS nutzt diese Werte anschließend für den eigentlichen Auslagerprozess.
+
+Nach erfolgreicher Auslagerung wird die CSV-Datei angepasst. Dabei kann der betreffende Lagerplatz zurückgesetzt oder der Materialeintrag entsprechend geändert werden. Dadurch wird sichergestellt, dass ausgelagerte Materialien nicht weiterhin als verfügbar im Lagerbestand geführt werden.
+
+\subsection{Vermeidung gegenseitiger Blockierung}
+
+Der zentrale Vorteil der gewählten Threading-Struktur liegt in der Vermeidung gegenseitiger Blockierungen. Beide Threads enthalten jeweils zyklische oder wartende Programmteile. Ohne Parallelisierung könnte immer nur einer dieser Programmteile aktiv ausgeführt werden.
+
+Insbesondere die Scannerfunktion stellt eine typische blockierende Funktion dar, da sie auf eingehende Daten wartet. Wird diese Funktion im Hauptprogramm ausgeführt, kann das Programm während dieser Wartezeit keine weiteren Aufgaben bearbeiten. Durch die Auslagerung in den Auslagerungsthread bleibt die Scannerabfrage dauerhaft aktiv, ohne andere Programmteile zu beeinträchtigen.
+
+Gleichzeitig kann der Einlagerungsthread unabhängig davon die SPS überwachen. Wird ein Einlagerungs- oder Umlagerungsvorgang abgeschlossen, kann die CSV-Datei unmittelbar aktualisiert werden, auch wenn der Scanner parallel auf einen neuen QR-Code wartet.
+
+Damit ergibt sich folgende funktionale Trennung:
+
+\begin{itemize}
+	\item Der Einlagerungsthread synchronisiert die CSV-Datei mit Einlagerungs- und Umlagerungsprozessen.
+	\item Der Auslagerungsthread verarbeitet Scanneraufträge und führt die auftragsbasierte Auslagerung aus.
+\end{itemize}
+
+Diese Struktur verbessert die Reaktionsfähigkeit der Programmanwendung und reduziert die Wahrscheinlichkeit, dass Prozessereignisse übersehen oder verspätet verarbeitet werden.
+
+\subsection{Zugriff auf die CSV-Datei}
+
+Da beide Threads auf dieselbe CSV-Datei zugreifen können, muss der Zugriff kontrolliert erfolgen. Der Einlagerungsthread aktualisiert die CSV-Datei nach Einlagerungs- oder Umlagerungsprozessen. Der Auslagerungsthread liest dieselbe Datei zur Ermittlung des Lagerplatzes und schreibt sie nach erfolgreicher Auslagerung ebenfalls zurück.
+
+Ohne geeignete Synchronisation könnte es zu Inkonsistenzen kommen, wenn beide Threads gleichzeitig schreibend auf die CSV-Datei zugreifen. Beispielsweise könnte ein Thread die Datei öffnen und verändern, während der andere Thread parallel versucht, dieselbe Datei einzulesen oder zu speichern.
+
+Zur Vermeidung solcher Konflikte ist ein synchronisierter Dateizugriff erforderlich.Für den synchronisierten Zugriff auf gemeinsam genutzte Ressourcen können in Python beispielsweise Locks aus dem Modul \texttt{threading} verwendet werden
+\cite{python_threading}.Hiermit wird sichergestellt,  dass immer nur ein Thread gleichzeitig auf den kritischen Bereich zugreifen darf. Als kritischer Bereich gilt hierbei insbesondere das Lesen, Ändern und Zurückschreiben der CSV-Datei.
+
+Die Verwendung eines solchen Mechanismus erhöht die Datensicherheit und stellt sicher, dass die CSV-Datei jederzeit einen konsistenten Zustand des Lagersystems abbildet.
+
+\subsection{Einordnung in die Systemarchitektur}
+
+Die gewählte Threading-Struktur unterstützt die grundlegende Systemarchitektur der auftragsbasierten Auslagerung. Die SPS übernimmt weiterhin die Steuerung der physikalischen Abläufe, während die Python-Anwendung für die Datenverarbeitung und die Verwaltung der Aufträge zuständig ist.
+
+Durch die Aufteilung in Einlagerungsthread und Auslagerungsthread wird die Softwarestruktur klar gegliedert. Der Einlagerungsthread dient der Synchronisation passiver Prozessrückmeldungen, während der Auslagerungsthread aktiv neue Aufträge über den Scanner erfasst und verarbeitet.
+
+Diese Trennung verbessert die Übersichtlichkeit und Wartbarkeit des Programms. Außerdem kann das System zukünftig einfacher erweitert werden, beispielsweise um eine Auftragswarteschlange, eine Datenbankanbindung oder eine zusätzliche Visualisierung des aktuellen Prozesszustands.
+
+Zusammenfassend stellt die Verwendung von Threading eine wesentliche Verbesserung der Programmanwendung dar. Durch die parallele Ausführung der beiden Hauptaufgaben wird verhindert, dass sich Scannerabfrage und Prozessüberwachung gegenseitig blockieren. Dadurch kann das System reaktionsfähiger, stabiler und näher an realen industriellen Lagerprozessen betrieben werden.

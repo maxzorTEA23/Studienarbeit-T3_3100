@@ -1,1 +1,48 @@
 \subsection{Lagerprozesse}
+Lagerprozesse beschreiben die Gesamtheit aller Abläufe, die zur Aufnahme, Verwaltung, Bewegung und Bereitstellung von Materialien innerhalb eines Lagersystems erforderlich sind. Sie bilden damit einen zentralen Bestandteil der innerbetrieblichen Logistik und stellen sicher, dass Materialien zum richtigen Zeitpunkt, am richtigen Ort und in der benötigten Menge verfügbar sind.
+
+In automatisierten Lagersystemen werden diese Prozesse nicht ausschließlich durch manuelle Tätigkeiten ausgeführt, sondern durch das Zusammenspiel von Mechanik, Sensorik, Aktorik und Steuerungstechnik realisiert. Die Steuerung übernimmt dabei die Koordination der einzelnen Bewegungsabläufe, während Sensoren zur Erfassung von Zuständen und Positionen eingesetzt werden. Aktoren, wie Motoren oder pneumatische Zylinder, führen die physikalischen Bewegungen aus.
+
+Grundsätzlich lassen sich die für das vorliegende Hochregallager relevanten Lagerprozesse in drei Hauptprozesse unterteilen:
+
+\begin{itemize}
+	\item Einlagern
+	\item Auslagern
+	\item Umlagern
+\end{itemize}
+
+Diese drei Prozesse bilden die funktionale Grundlage des Modell-Hochregallagers. Während das Einlagern und Auslagern den Materialfluss zwischen Lager und Umgebung beschreiben, stellt das Umlagern einen internen Prozess innerhalb des Lagersystems dar.
+
+\subsubsection{Einlagerprozess}
+
+Der Einlagerprozess beschreibt das Überführen eines Materials von einer Übergabeposition in einen definierten Lagerplatz. Der Prozess beginnt in der Regel damit, dass ein Lagergut an einer festgelegten Start- oder Übergabeposition bereitgestellt wird. Anschließend wird durch das Steuerungssystem ein geeigneter Lagerplatz bestimmt oder durch den Bediener vorgegeben.
+
+Nach der Auswahl des Zielplatzes verfährt das Regalbediengerät entlang der entsprechenden Achsen zur gewünschten Position. Im vorliegenden Modell erfolgt die Bewegung über mehrere Achsen, welche die horizontale und vertikale Positionierung sowie die eigentliche Übergabe des Materials in das Lagerfach ermöglichen. Sobald die Zielposition erreicht ist, wird das Material mithilfe eines Aktors, beispielsweise eines pneumatischen Zylinders, in das entsprechende Fach eingebracht.
+
+Ein wesentlicher Bestandteil des Einlagerprozesses ist die Aktualisierung des Lagerbestands. Nach erfolgreicher Einlagerung muss der verwendete Lagerplatz als belegt gekennzeichnet und dem jeweiligen Material zugeordnet werden. Dadurch wird sichergestellt, dass der aktuelle Zustand des Lagersystems innerhalb der Steuerung oder einer externen Datenstruktur korrekt abgebildet wird.
+
+\subsubsection{Auslagerprozess}
+
+Der Auslagerprozess stellt den umgekehrten Ablauf zur Einlagerung dar. Hierbei wird ein bereits eingelagertes Material aus einem definierten Lagerplatz entnommen und an eine Übergabe- oder Entnahmeposition transportiert. Der Prozess beginnt mit der Auswahl des auszulagernden Materials oder des entsprechenden Lagerplatzes.
+
+Nach der Auswahl des Zielobjekts fährt das Regalbediengerät zur zugehörigen Lagerposition. Dort wird das Material aus dem Lagerfach entnommen und anschließend zur Übergabeposition transportiert. Nach Abschluss des Vorgangs wird der betreffende Lagerplatz wieder als frei gekennzeichnet.
+
+Im bisherigen System erfolgt die Auslagerung überwiegend positions- oder bedienerbasiert. Das bedeutet, dass der Bediener den Lagerplatz oder das Material manuell auswählt und den Prozess anschließend startet. Für eine realitätsnahe Abbildung industrieller Lagerprozesse ist diese Vorgehensweise jedoch nur begrenzt geeignet, da moderne Lagersysteme häufig auftragsbasiert arbeiten. Aus diesem Grund wird der vorhandene Auslagerprozess im Rahmen dieser Arbeit erweitert, sodass die Auslagerung nicht mehr ausschließlich durch manuelle Eingaben, sondern durch einen extern erfassten Auftrag ausgelöst werden kann.
+
+\subsubsection{Umlagerprozess}
+
+Der Umlagerprozess beschreibt die interne Verlagerung eines Materials von einem Lagerplatz zu einem anderen Lagerplatz innerhalb desselben Lagersystems. Im Gegensatz zur Ein- oder Auslagerung findet hierbei kein Materialfluss zwischen Lager und Umgebung statt. Stattdessen dient die Umlagerung der Optimierung der Lagerstruktur oder der Anpassung vorhandener Lagerzustände.
+
+Typische Gründe für eine Umlagerung sind beispielsweise die Freigabe bestimmter Lagerplätze, die Verbesserung der Zugriffszeiten oder die Korrektur von Lagerzuständen. Auch in realen Hochregallagern werden Umlagerungen genutzt, um häufig benötigte Materialien an besser erreichbaren Positionen zu platzieren oder die Lagerkapazität effizienter zu nutzen.
+
+Im Modell-Hochregallager wurde der Umlagerprozess bereits in der vorangegangenen Studienarbeit umgesetzt. Dabei wurde eine eigenständige Prozessschrittkette entwickelt, welche die Aufnahme des Materials am Quellplatz, die Verfahrbewegung zum Zielplatz sowie die Ablage des Materials am neuen Lagerplatz koordiniert. Zusätzlich wird der Lagerbestand aktualisiert, indem der ursprüngliche Lagerplatz freigegeben und der neue Lagerplatz als belegt markiert wird.
+
+\subsubsection{Bedeutung für automatisierte Lagersysteme}
+
+Die beschriebenen Lagerprozesse bilden die Grundlage für den Betrieb eines automatisierten Hochregallagers. Ihre zuverlässige Umsetzung ist entscheidend für die Prozesssicherheit, Nachvollziehbarkeit und Effizienz des Gesamtsystems. Insbesondere bei automatisierten Systemen ist es erforderlich, dass jeder Prozess eindeutig definiert ist und die Zustände der Anlage kontinuierlich überwacht werden.
+
+Neben der reinen Bewegungsausführung spielt die Datenverwaltung eine wichtige Rolle. Jeder physische Lagerprozess muss durch eine entsprechende Änderung der Lagerdaten begleitet werden. Wird ein Material eingelagert, ausgelagert oder umgelagert, muss der zugehörige Lagerzustand angepasst werden. Andernfalls kann es zu fehlerhaften Lagerinformationen kommen, wodurch nachfolgende Prozesse beeinträchtigt werden.
+
+Für die Umsetzung auftragsbasierter Prozesse ist eine korrekte Verwaltung der Lagerdaten besonders wichtig. Nur wenn bekannt ist, welches Material sich an welchem Lagerplatz befindet, kann ein Auftrag automatisiert ausgewertet und in eine konkrete Lagerbewegung überführt werden.
+
+Die klassischen Lagerprozesse Einlagern, Auslagern und Umlagern stellen somit die funktionale Basis des Systems dar. Aufbauend auf diesen Grundfunktionen kann im nächsten Schritt eine auftragsbasierte Prozessführung realisiert werden, bei der Lagerbewegungen nicht mehr direkt durch manuelle Bedienhandlungen, sondern durch definierte Aufträge ausgelöst werden.
