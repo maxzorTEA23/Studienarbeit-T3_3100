@@ -106,7 +106,7 @@ Abbildung \ref{fig:threading_struktur} zeigt die gewählte Thread-Struktur der P
 
 Der Einlagerungsthread dient der Synchronisation der CSV-Datei mit dem realen Zustand des Hochregallagers nach Einlagerungs- und Umlagerungsvorgängen. Hierzu wird zyklisch überprüft, ob die SPS einen abgeschlossenen Prozess meldet. Relevante Rückmeldesignale sind beispielsweise Statusbits, die anzeigen, dass eine Einlagerung oder Umlagerung erfolgreich abgeschlossen wurde.
 
-Sobald ein entsprechendes Signal erkannt wird, liest die Programmanwendung die zugehörigen Prozessdaten aus der SPS aus. Dazu gehören insbesondere:
+Sobald ein entsprechendes Signal erkannt wird, liest die Programmanwendung die zugehörigen Prozessdaten aus der SPS aus.\clearpage Dazu gehören insbesondere:
 
 \begin{itemize}
 	\item die Artikelnummer beziehungsweise der QR-Code,
@@ -122,7 +122,6 @@ Der Einlagerungsthread übernimmt somit nicht die physikalische Steuerung des Ei
 Diese Trennung ist besonders wichtig, da die SPS für die zeitkritische Steuerung der Aktoren verantwortlich ist, während die Python-Anwendung die datenorientierte Verarbeitung übernimmt. Der Einlagerungsthread bildet damit die Verbindung zwischen physischem Lagerzustand und externer Materialdatenverwaltung.
 
 \subsection{Auslagerungsthread}
-
 Der Auslagerungsthread enthält die Logik zur auftragsbasierten Auslagerung. In diesem Thread wird der Scanner kontinuierlich überwacht. Sobald ein QR-Code eingelesen wird, wird dieser zunächst bereinigt und anschließend mit den Einträgen der CSV-Datei verglichen.
 
 Der Ablauf des Auslagerungsthreads lässt sich in mehrere Schritte unterteilen:

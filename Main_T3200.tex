@@ -1,4 +1,5 @@
 \documentclass[a4paper,12pt]{scrartcl}
+\usepackage[acronym]{glossaries}
 \usepackage{helvet}
 \usepackage{pdfpages}
 \renewcommand{\familydefault}{\sfdefault}
@@ -42,6 +43,10 @@
 \usepackage{tikz}
 \usepackage{tikz-3dplot}
 \usetikzlibrary{shapes.geometric, arrows.meta, positioning}
+\usepackage{makeidx}
+\usepackage{array}
+\usepackage{enumitem} 
+\makeindex
 \lstset{
 	basicstyle=\ttfamily\small,
 	keywordstyle=\color{blue},
@@ -104,7 +109,7 @@
 			{\fontsize{12pt}{14pt}\selectfont
 				\begin{tabular}{ll}
 					Abgabedatum:					& \quad 03.07.2026 \\
-					Bearbeitungszeitraum:		   	& \quad     \\ 
+					Bearbeitungszeitraum:		   	& \quad 13.04.2026 - 24.06.2026   \\ 
 					Matrikelnummer: 			& \quad 3960407/5732737 \\ 
 					Kurs: 							& \quad TEA 23 \\
 					% entfällt bei Studienarbeit
@@ -124,6 +129,8 @@
 			{\fontsize{11pt}{13pt}\selectfont \copyright{} 2026 }
 		\end{flushright}
 	\end{titlepage}
+	\input{Kapitel Einleitung/erklaerung.tex}
+	\clearpage
 	\input{T3200_Kapitel Einleitung/Abstract.tex}
 	\clearpage
 	\tableofcontents
@@ -136,7 +143,8 @@
 	\input{T3200_Kapitel Threading/Threading.tex}
 	\input{T3200_Kapitel Fazit/Fazit.tex}
 	\input{T3200_Kapitel Fazit/Ausblick.tex}
-	
+	\clearpage
+	\input{Kapitel_Anhang/KI.tex}
 	\newpage
 	\printbibliography
 \end{document}
